@@ -1130,7 +1130,7 @@ document.getElementById('imp-go').onclick=()=>{
   }else if(Array.isArray(d.nachtrag)){
     /* fügt einzelne Einheiten hinzu, ohne vorhandene Daten zu ersetzen; Rotation bleibt */
     const neu=d.nachtrag.filter(n=>PLAN[n.unit]&&!S.sessions.some(s=>s.date===n.date));
-    neu.forEach(n=>{S.sessions.push({week:wave().w,block:S.block,skipped:false,...n});countDone();});
+    neu.forEach(n=>{S.sessions.push({week:wave().w,block:S.block,skipped:false,...n});if((n.block??S.block)===S.block)countDone();});
     persist();document.getElementById('imp-box').value='';renderData();
     toast(neu.length?neu.length+' Einheit nachgetragen':'Schon vorhanden');
   }else if(d.plan){
@@ -1150,7 +1150,13 @@ document.getElementById('wipe').onclick=()=>{
 if(!S){S=fresh();persist();}
 if(!S.setup){renderSetup();go('setup');}
 else{
-  live=S.live||null;closeStaleLive();
+  live=S.live||null;
+  /* Einmaliger Reset (22.12.2026): Block 3, Woche 1, Einheit A. Verlauf und Gewichtsvorschläge bleiben. */
+  if(S.block===2&&!S.mig3){
+    if(live)commitLive(false);
+    S.block=3;S.done=0;S.rot=0;S.mig3=true;persist();
+  }
+  closeStaleLive();
   if(live)openSess();else{renderHome();go('home');}
 }
 </script>
